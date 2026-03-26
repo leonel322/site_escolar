@@ -1,0 +1,245 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-AO">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SGAI - Perfil do Encarregado</title>
+
+    <!-- Tailwind CSS compilado localmente -->
+    <link href="{% static 'src/output.css' %}" rel="stylesheet">
+
+    <!-- Fonte Inter local -->
+    <link href="{% static 'src/fonts.css' %}" rel="stylesheet">
+
+    <!-- Ícones Lucide local -->
+    <script src="{% static 'src/lucide.min.js' %}"></script>
+
+    <!-- JavaScript externo -->
+    <script type='module' src="{% static 'perfil/auth.js' %}" defer></script>
+    <script type="module", src="{% static 'utils_encarregado/navegacao.js'%}" defer></script>
+    <script type="module" src="{% static 'utils_encarregado/mensagens.js' %}"></script>
+
+    <style>
+        body { background-color: #F3F4F6; font-family: 'Inter', sans-serif; }
+
+        .sidebar-link {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1rem;
+            color: #4B5563;
+            border-radius: 0.5rem;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+        .sidebar-link:hover { background-color: #F3F4F6; color: #1d4ed8; }
+        .sidebar-link.active { background-color: #1d4ed8; color: white; }
+
+        .profile-tab-btn {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            width: 100%;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            font-weight: 500;
+            transition: all 0.2s;
+            text-align: left;
+        }
+        .profile-tab-btn.active {
+            background-color: #1d4ed8;
+            color: white;
+            box-shadow: 0 4px 6px -1px rgba(29, 78, 216, 0.2);
+        }
+        .profile-tab-btn:not(.active) {
+            background-color: transparent;
+            color: #4B5563;
+        }
+        .profile-tab-btn:not(.active):hover {
+            background-color: #F3F4F6;
+            color: #1d4ed8;
+        }
+
+        .form-input:disabled {
+            background-color: #F3F4F6;
+            border-color: transparent;
+            color: #6B7280;
+            cursor: not-allowed;
+        }
+        .form-input {
+            transition: all 0.2s;
+            border: 1px solid #E5E7EB;
+        }
+        .form-input:not(:disabled):focus {
+            border-color: #1d4ed8;
+            box-shadow: 0 0 0 3px rgba(219, 234, 254, 0.5);
+        }
+
+        .toggle-checkbox:checked { right: 0; border-color: #1d4ed8; }
+        .toggle-checkbox:checked + .toggle-label { background-color: #1d4ed8; }
+
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+    </style>
+</head>
+<body class="flex h-screen overflow-hidden text-gray-800">
+
+    {% csrf_token %}
+
+    <!-- SIDEBAR -->
+    <aside class="w-64 bg-white border-r border-gray-200 hidden md:flex flex-col z-20">
+        <div class="h-16 flex items-center px-6 border-b border-gray-200">
+            <div class="flex items-center gap-2 text-brand-600 font-bold text-xl">
+                <i data-lucide="graduation-cap" class="w-8 h-8"></i>
+                SGAI
+            </div>
+        </div>
+
+        <nav class="flex-1 py-6 px-4 space-y-1">
+            <button id="btn-dashboard" class="sidebar-link" data-nav="dashboard">
+                <i data-lucide="layout-grid" class="w-6 h-6"></i> Dashboard
+            </button>
+            <button id="btn-pagina-alunos-vinculados" class="sidebar-link" data-nav="alunos">
+                <i data-lucide="users" class="w-6 h-6"></i> Alunos Vinculados
+            </button>
+            <button id="btn-pagina-desempenho" class="sidebar-link" data-nav="desempenho">
+                <i data-lucide="trending-up" class="w-6 h-6"></i> Desempenho
+            </button>
+            <button id="btn-pagina-presenca" class="sidebar-link" data-nav="presencas">
+                <i data-lucide="check-circle-2" class="w-6 h-6"></i> Presenças
+            </button>
+            <button id="btn-pagina-financas" class="sidebar-link" data-nav="financas">
+                <i data-lucide="credit-card" class="w-6 h-6"></i> Financeiro
+            </button>
+            <button id="btn-pagina-mensagem" class="sidebar-link" data-nav="mensagens">
+                <i data-lucide="message-square" class="w-6 h-6"></i> Mensagens
+            </button>
+            <button id="btn-pagina-perfil" class="sidebar-link active mt-8" data-nav="perfil">
+                <i data-lucide="user" class="w-6 h-6"></i> Perfil
+            </button>
+        </nav>
+    </aside>
+
+    <!-- ÁREA PRINCIPAL -->
+    <main class="flex-1 flex flex-col h-screen overflow-hidden">
+
+        <!-- TOPBAR -->
+        <header class="h-16 bg-white border-b border-gray-200 flex items-center justify-between px-6 shrink-0 z-10">
+            <div class="flex items-center gap-4">
+                <button class="md:hidden text-gray-600" id="mobile-menu-btn">
+                    <i data-lucide="menu" class="w-8 h-8"></i>
+                </button>
+                <div class="hidden md:flex font-semibold text-gray-700">Configurações de Conta</div>
+            </div>
+
+            <div class="flex items-center gap-6">
+                <div class="hidden md:flex items-center bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 w-80">
+                    <i data-lucide="search" class="w-5 h-5 text-gray-400"></i>
+                    <input type="text" placeholder="Pesquisar..." class="bg-transparent border-none outline-none text-sm ml-2 w-full text-gray-700">
+                </div>
+
+                <div class="flex items-center gap-4">
+                    <button class="relative text-gray-500 hover:text-brand-600" id="notificacoes-btn">
+                        <i data-lucide="bell" class="w-6 h-6"></i>
+                        <span class="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] font-bold rounded-full w-4 h-4 flex items-center justify-center">3</span>
+                    </button>
+
+                    <div class="flex items-center gap-3 border-l pl-4 border-gray-200 cursor-pointer" id="perfil-dropdown">
+                        <div class="bg-brand-600 text-white rounded-full w-9 h-9 flex items-center justify-center font-bold shadow-sm">B</div>
+                        <div class="hidden md:block">
+                            <p id="nome-encarregado" class="text-sm font-bold text-gray-800">Bri</p>
+                            <p class="text-xs text-gray-500">Encarregado de Educação</p>
+                        </div>
+                        <i data-lucide="chevron-down" class="w-4 h-4 text-gray-400"></i>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- CONTEÚDO SCROLLABLE -->
+        <div class="flex-1 overflow-y-auto bg-[#F3F4F6] p-4 md:p-8">
+            <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8">
+
+                <!-- COLUNA ESQUERDA -->
+                <div class="lg:col-span-4 space-y-6">
+
+                    <div id="perfil-card" class="bg-white rounded-2xl p-8 text-center shadow-sm border border-gray-200 relative group">
+                        <!-- preenchido via JS -->
+                    </div>
+
+                    <div class="space-y-2" id="menu-abas">
+                        <button type="button" class="profile-tab-btn active" data-tab="personal">
+                            <i data-lucide="user" class="w-6 h-6"></i> Dados Pessoais
+                        </button>
+                        <button type="button" class="profile-tab-btn" data-tab="security">
+                            <i data-lucide="lock" class="w-6 h-6"></i> Segurança
+                        </button>
+                        <button type="button" class="profile-tab-btn" data-tab="preferences">
+                            <i data-lucide="bell" class="w-6 h-6"></i> Preferências
+                        </button>
+
+                        <div class="pt-6 border-t border-gray-200 mt-4">
+                            <button type="button" class="profile-tab-btn text-red-600 hover:bg-red-50 hover:text-red-700 group w-full text-left" id="btn-logout">
+                                <i data-lucide="log-out" class="w-6 h-6"></i> Terminar Sessão
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- COLUNA DIREITA -->
+                <div class="lg:col-span-8">
+
+                    <div id="tab-personal" class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden tab-content active">
+                        <div class="p-6 border-b border-gray-100 flex justify-between items-center">
+                            <h3 class="text-lg font-bold text-gray-800">Dados Pessoais</h3>
+                            <div id="edit-actions">
+                                <button type="button" class="text-brand-600 font-semibold text-sm hover:underline" id="btn-editar-perfil">
+                                    Editar Perfil
+                                </button>
+                            </div>
+                            <div id="save-actions" class="hidden flex gap-3">
+                                <button type="button" class="text-gray-500 text-sm hover:text-gray-700" id="btn-cancelar">
+                                    Cancelar
+                                </button>
+                                <button type="button" class="text-gray-500 text-sm hover:text-gray-700" id="btn-salvar">
+                                    Salvar <i data-lucide="loader-2" id="save-spinner" class="w-4 h-4 animate-spin hidden"></i> 
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="dados-pessoais-form" class="p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <!-- preenchido via JS -->
+                        </div>
+
+                        <div class="px-6 pb-6 pt-2">
+                            <h4 class="text-sm font-bold text-gray-800 mb-3 uppercase tracking-wider">Alunos Vinculados</h4>
+                            <div id="alunos-vinculados-list" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <!-- preenchido via JS -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="tab-security" class="hidden bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden tab-content">
+                        
+                    </div>
+
+                    <div id="tab-preferences" class="hidden bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden tab-content">
+                        
+                    </div>
+
+                    <div class="mt-8 p-6 bg-red-50 border border-red-100 rounded-2xl">
+                        <h4 class="text-red-800 font-bold text-sm mb-2">Zona de Perigo</h4>
+                        <p class="text-red-600 text-xs mb-4">A exclusão da conta removerá seu acesso a todos os alunos vinculados. Esta ação não pode ser desfeita.</p>
+                        <button type="button" class="text-xs font-bold text-red-700 border border-red-200 bg-white px-4 py-2 rounded hover:bg-red-100 transition-colors" id="btn-solicitar-exclusao">
+                            Solicitar exclusão de conta
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    
+</body>
+</html>

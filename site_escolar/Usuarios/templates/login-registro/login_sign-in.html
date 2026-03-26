@@ -1,0 +1,735 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Entrar/cadastrar</title>
+
+  <!-- Tailwind CSS -->
+    <link href="{% static 'src/output.css' %}" rel="stylesheet" >
+    
+    <!-- Fonte Inter -->
+    <link href="{% static 'src/fonts.css' %}" rel="stylesheet">
+    
+    <!-- Ícones Lucide -->
+    <script src="{% static 'src/lucide.min.js'%}"></script>
+
+    <script src="{% static 'src/feather.css' %}"></script>
+  
+  <script type="module" src="{% static 'login/ui_manage.js' %}" defer></script>
+  <script type="module" src="{% static 'registro/ui_manage.js' %}" defer></script>
+  <script type="module" src="{% static 'utils/mensagens.js' %}" defer></script>
+  <script type="module" src="{% static 'registro/auth.js' %}" defer></script>
+  
+  
+
+
+  <style>
+  .tab-btn {
+    background-color: white;
+    color: #4b5563;
+  }
+  .tab-btn.active {
+    background-color: #2563eb;
+    color: white;
+  }
+</style>
+
+</head>
+
+<body class="bg-gray-100 font-[Inter]">
+{% csrf_token %}
+<section class="min-h-screen flex">
+
+  <!-- lado esquerdo branding -->
+  <div class="hidden lg:flex w-1/2 bg-gradient-to-br from-blue-600 to-blue-800 text-white items-center justify-center px-16">
+    <div class="max-w-md">
+      <h1 class="text-4xl font-bold mb-6 leading-tight">
+        Sistema de Gestão Académica Inteligente
+      </h1>
+      <p class="text-blue-100 text-lg">
+        Acesso seguro, moderno e centralizado para toda a comunidade académica.
+      </p>
+    </div>
+  </div>
+
+  <!-- Login /sign in-->
+  <div class="w-full lg:w-1/2 flex items-center justify-center px-6">
+    <div class="w-full max-w-lg bg-white rounded-2xl shadow-xl p-8">
+<div class="flex mb-6 rounded-xl overflow-hidden border">
+  <button id="btn-login"
+    class="tab-btn active w-1/2 py-3 font-semibold transition">
+    Entrar
+  </button>
+
+  <button id="btn-register"
+    class="tab-btn w-1/2 py-3 font-semibold transition">
+    Cadastrar
+  </button>
+</div>
+
+
+
+      <p class="text-gray-500 mb-6">Selecione seu perfil institucional</p>
+
+      <!-- Perfis -->
+      <div class="grid grid-cols-2 gap-4 mb-8">
+
+        <!-- Estudante -->
+   <button data-profile="student"
+  class="profile-card flex gap-4 p-4 border-2 border-gray-200 rounded-xl text-left transition hover:border-blue-500 hover:bg-blue-50">
+
+  <div class="w-12 h-12 flex items-center justify-center rounded-lg bg-blue-600 text-white">
+    <i data-feather="book-open"></i>
+  </div>
+
+  <div>
+    <h4 class="font-semibold text-gray-900">Estudante</h4>
+    <p class="text-sm text-gray-600">Acesso a notas e materiais</p>
+  </div>
+</button>
+
+        <!-- Encarregado -->
+     <button data-profile="guardian"
+  class="profile-card flex gap-4 p-4 border-2 border-gray-200 rounded-xl text-left transition hover:border-blue-500 hover:bg-blue-50">
+
+  <div class="w-12 h-12 flex items-center justify-center rounded-lg bg-blue-600 text-white">
+    <i data-feather="users"></i>
+  </div>
+
+  <div>
+    <h4 class="font-semibold text-gray-900">Encarregado</h4>
+    <p class="text-sm text-gray-600">Acompanhamento do educando</p>
+  </div>
+</button>
+
+        <!-- Professor -->
+      <button data-profile="teacher"
+  class="profile-card flex gap-4 p-4 border-2 border-gray-200 rounded-xl text-left transition hover:border-blue-500 hover:bg-blue-50">
+
+  <div class="w-12 h-12 flex items-center justify-center rounded-lg bg-blue-600 text-white">
+    <i data-feather="clipboard"></i>
+  </div>
+
+  <div>
+    <h4 class="font-semibold text-gray-900">Professor</h4>
+    <p class="text-sm text-gray-600">Gestão de turmas</p>
+  </div>
+</button>
+
+
+        <!-- Admin -->
+      <button data-profile="admin"
+  class="profile-card flex gap-4 p-4 border-2 border-gray-200 rounded-xl text-left transition hover:border-red-500 hover:bg-red-50">
+
+  <div class="w-12 h-12 flex items-center justify-center rounded-lg bg-blue-600 text-white">
+    <i data-feather="shield"></i>
+  </div>
+
+  <div>
+    <h4 class="font-semibold text-gray-900">Administrador</h4>
+    <p class="text-sm text-gray-600">Gestão do sistema</p>
+  </div>
+</button>
+      </div>
+<!-- Formulários Estudante -->
+      <form id="login-student" class="profile-form space-y-6">
+
+  <div>
+    <label class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+    <div class="relative">
+      <span class="absolute left-3 top-3.5 text-gray-400">
+        <i data-feather="mail"></i>
+      </span>
+      <input type="email" id="email-estudante" placeholder="estudante@escola.com"
+        class="w-full pl-10 pr-4 py-3 border rounded-xl focus:ring-2 focus:ring-blue-500">
+    </div>
+  </div>
+
+  <div>
+    <label class="block text-sm font-medium text-gray-700 mb-1">Palavra-passe</label>
+    <div class="relative">
+      <span class="absolute left-3 top-3.5 text-gray-400">
+        <i data-feather="lock"></i>
+      </span>
+      <input type="password" id="senha-estudante" placeholder="••••••••"
+        class="w-full pl-10 pr-4 py-3 border rounded-xl focus:ring-2 focus:ring-blue-500">
+    </div>
+  </div>
+<a href="#">
+  <button type="button" id="entra-estudante" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-xl font-semibold">
+    Entrar como Estudante
+  </button>
+</a>
+<div class="text-center">
+  <a href="#"
+     class="text-sm text-blue-600 hover:text-blue-700 font-medium transition">
+    Esqueci a palavra-passe
+  </a>
+</div>
+
+</form>
+<form id="register-student" class="profile-form hidden space-y-6">
+
+  <div>
+    <label class="block text-sm font-medium text-gray-700 mb-1">Nome Completo</label>
+    <div class="relative">
+      <span class="absolute left-3 top-3.5 text-gray-400">
+        <i data-feather="user"></i>
+      </span>
+      <input id="nome-completo-estudante-registro" type="text"
+        class="w-full pl-10 py-3 border rounded-xl focus:ring-2 focus:ring-blue-500"
+        readonly
+        placeholder="seu nome completo">
+    </div>
+  </div>
+
+    <div class="grid grid-cols-2 gap-4">
+
+  <!-- Nº Matrícula -->
+  <div>
+    <label class="block text-sm font-medium text-gray-700 mb-1">
+      Nº Matrícula
+    </label>
+
+    <div class="relative">
+      <span class="absolute left-3 top-3.5 text-gray-400">
+        <i data-feather="hash"></i>
+      </span>
+
+      <input id="num-matricula"
+        type="number"
+        class="w-full pl-10 py-3 border rounded-xl focus:ring-2 focus:ring-blue-500"
+        placeholder="000000">
+    </div>
+    <div id="erro-codigoEstudante-estudante-registro" class="mt-1 text-sm text-red-600 hidden">
+
+    </div>
+
+  </div>
+
+  <!-- Classe / Ano -->
+  <div>
+    <label class="block text-sm font-medium text-gray-700 mb-1">
+      Classe / Ano
+    </label>
+
+    <div class="relative">
+      <input 
+        id="classe-estudante-registro"
+        type="text class=" 
+        class="py-3 px-4 border rounded-xl bg-white focus:ring-2 focus:ring-blue-500" 
+        readonly
+        placeholder="Classe">
+    </div>
+  </div>
+
+</div>
+
+
+    <div>
+    <label class="block text-sm font-medium text-gray-700 mb-1">Curso</label>
+    <div class="relative">
+      <span class="absolute left-3 top-3.5 text-gray-400">
+        <i data-feather="book-open"></i>
+      </span>
+      <input
+        id="curso-estudante-registro" 
+        type="text"
+        readonly
+        class="w-full pl-10 py-3 border rounded-xl focus:ring-2 focus:ring-blue-500"
+        placeholder="Curso">
+    </div>
+  </div>
+
+  <div>
+    <label class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+    <div class="relative">
+      <span class="absolute left-3 top-3.5 text-gray-400">
+        <i data-feather="mail"></i>
+      </span>
+      <input id="email-registro-estudante" type="email"
+        class="w-full pl-10 py-3 border rounded-xl focus:ring-2 focus:ring-blue-500"
+        placeholder="estudante@email.com">
+
+        <div id="erro-email-estudante-registro" class="mt-1 text-sm text-red-600 hidden">
+
+        </div>
+    </div>
+
+    
+  </div>
+
+  <div>
+    <label class="block text-sm font-medium text-gray-700 mb-1">Palavra-passe</label>
+    <div class="relative">
+      <span class="absolute left-3 top-3.5 text-gray-400">
+        <i data-feather="lock"></i>
+      </span>
+      <input id="senha-estudante-registro" type="password"
+        class="w-full pl-10 py-3 border rounded-xl focus:ring-2 focus:ring-blue-500"
+        placeholder="••••••">
+
+        
+    </div>
+
+    <div id="erro-senha-estudante-registro" class="mt-1 text-sm text-red-600 hidden">
+
+      <div id="erro-senha-tamanho-estudante" class="mt-1 text-sm text-red-600 "><span>❌</span> Mínimo de 8 caracteres</div>
+      <div id="erro-senha-letra-estudante" class="mt-1 text-sm text-red-600 "><span>❌</span> Pelo menos uma letra</div>
+      <div id="erro-senha-numero-estudante" class="mt-1 text-sm text-red-600 "><span>❌</span> Pelo menos um numero</div>
+
+    </div>
+  </div>
+
+  <div>
+    <label class="block text-sm font-medium text-gray-700 mb-1">Confirmar Palavra-passe</label>
+    <div class="relative">
+      <span class="absolute left-3 top-3.5 text-gray-400">
+        <i data-feather="lock"></i>
+      </span>
+      <input id="confirmar-senha-estudante-registro" type="password"
+        class="w-full pl-10 py-3 border rounded-xl focus:ring-2 focus:ring-blue-500"
+        placeholder="••••••">
+
+        <div id="erro-confirmarSenha-estudante-registro" class="mt-1 text-sm text-red-600 hidden">
+
+        </div>
+    </div>
+
+  </div>
+
+  <button type="button" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-xl font-semibold" id="btn-criar-conta-estudante">
+    Criar Conta Estudante
+  </button>
+<div class="text-center">
+  <button type="button"
+    onclick="btnLogin.click()"
+    class="text-sm text-gray-600 font-medium">
+    Já tem uma conta? <span class="hover:text-blue-600 transition font-semibold">Entrar</span>
+  </button>
+</div>
+
+</form>
+
+<!-- Formulários Encarregado -->
+      <form id="login-guardian" class="profile-form hidden space-y-6">
+
+  <div>
+    <label class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+    <div class="relative">
+      <span class="absolute left-3 top-3.5 text-gray-400">
+        <i data-feather="mail"></i>
+      </span>
+      <input type="email" placeholder="encarregado@email.com" id="email-encarregado-login"
+        class="w-full pl-10 pr-4 py-3 border rounded-xl focus:ring-2 focus:ring-blue-500">
+    </div>
+    <div id="erro-email-encarregado-login" class="mt-1 text-sm text-red-600 hidden">
+
+    </div>
+  </div>
+
+  <div>
+    <label class="block text-sm font-medium text-gray-700 mb-1">Palavra-passe</label>
+    <div class="relative">
+      <span class="absolute left-3 top-3.5 text-gray-400">
+        <i data-feather="lock"></i>
+      </span>
+      <input type="password" placeholder="••••••••" id="senha-encaregado-login"
+        class="w-full pl-10 pr-4 py-3 border rounded-xl focus:ring-2 focus:ring-blue-500">
+    </div>
+    <div id="erro-dados-encarregado-login" class="mt-1 text-sm text-red-600 hidden">
+
+    </div>
+  </div>
+
+  <button type="button" id="btn-Entrar-encarregado" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-xl font-semibold">
+    Entrar como Encarregado
+  </button>
+<div class="text-center">
+  <a href="#"
+     class="text-sm text-blue-600 hover:text-blue-700 font-medium transition">
+    Esqueci a palavra-passe
+  </a>
+</div>
+
+</form>
+
+<form id="register-guardian" class="profile-form hidden space-y-6">
+
+  <div>
+    <label class="block text-sm font-medium text-gray-700 mb-1">Nome Completo</label>
+    <div class="relative">
+      <span class="absolute left-3 top-3.5 text-gray-400">
+        <i data-feather="user"></i>
+      </span>
+      <input type="text"
+        id="nome-completo-encarregado-registro"
+        class="w-full pl-10 py-3 border rounded-xl focus:ring-2 focus:ring-blue-500"
+        placeholder="Digite seu nome completo">
+    </div>
+
+    <div id="erro-nome-encarregado-registro" class="mt-1 text-sm text-red-600 hidden">
+
+    </div>
+  </div>
+
+  <div class="grid grid-cols-2 gap-4">
+
+  <div>
+    <label class="block text-sm font-medium text-gray-700 mb-1">Tipo de Relacao</label>
+    <select id="tipo-relacao-encarregado-estudante-registro" class="w-full py-3 px-4 border rounded-xl focus:ring-2 focus:ring-blue-500">
+  <option disabled selected>Selecionar</option>
+  <option>Pai</option>
+  <option>Mãe</option>
+  <option>Tutor</option>
+</select>
+
+<div id="erro-tipoRelacao-encarregado-registro" class="mt-1 text-sm text-red-600 hidden">
+
+</div>
+  </div>
+
+  <div>
+    <label class="block text-sm font-medium text-gray-700 mb-1">Nº de Identificaçao</label>
+      <input type="text"
+        id="BI/passaporte-encarregado-registro"
+        class="w-full py-3 px-4 border rounded-xl focus:ring-2 focus:ring-blue-500"
+        placeholder="BI">
+
+        <div id="erro-biEncarregado-encaregado-registro" class="mt-1 text-sm text-red-600 hidden">
+
+        </div>
+    </div>
+
+    
+  </div>
+
+    <div>
+    <label class="block text-sm font-medium text-gray-700 mb-1">Telefone</label>
+    <div class="relative">
+      <span class="absolute left-3 top-3.5 text-gray-400">
+        <i data-feather="phone"></i>
+      </span>
+      <input type="tel"
+        id="telefone-encarregado-registro"
+        class="w-full pl-10 py-3 border rounded-xl focus:ring-2 focus:ring-blue-500"
+        placeholder="(+244) 000 000 000">
+    </div>
+    <div id="erro-telefone-encarregado-registro" class="mt-1 text-sm text-red-600 hidden">
+
+    </div>
+  </div>
+
+  <div>
+    <label class="block text-sm font-medium text-gray-700 mb-1">Codigo do aluno (Vinculacao)</label>
+    <div class="relative">
+      <input type="text"
+        id="codigo-aluno-encarregado-registro"
+        class="w-full pl-10 py-3 border rounded-xl focus:ring-2 focus:ring-blue-500"
+        placeholder="Codigo de Matriula do educando">
+    </div>
+    <div id="erro-codigoEstudante-encarregado-registro" class="mt-1 text-sm text-red-600 hidden">
+
+    </div>
+  </div>
+
+  <div>
+    <label class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+    <div class="relative">
+      <span class="absolute left-3 top-3.5 text-gray-400">
+        <i data-feather="mail"></i>
+      </span>
+      <input type="email"
+        id="email-encarregado-registro"
+        class="w-full pl-10 py-3 border rounded-xl focus:ring-2 focus:ring-blue-500"
+        placeholder="encarregado@email.com">
+    </div>
+
+    <div id="erro-email-encarregado-registro" class="mt-1 text-sm text-red-600 hidden">
+
+    </div>
+  </div>
+
+  <div>
+    <label class="block text-sm font-medium text-gray-700 mb-1">Criar Palavra-passe</label>
+    <div class="relative">
+      <span class="absolute left-3 top-3.5 text-gray-400">
+        <i data-feather="lock"></i>
+      </span>
+      <input type="password"
+        id="senha-encarregado-registro"
+        class="w-full pl-10 py-3 border rounded-xl focus:ring-2 focus:ring-blue-500"
+        placeholder="••••••">
+    </div>
+
+    <div id="erro-senha-encarregado-registro" class="mt-1 text-sm text-red-600 hidden">
+
+      <div id="erro-senha-tamanho-encarregado" class="mt-1 text-sm text-red-600 "><span>❌</span> Mínimo de 8 caracteres</div>
+      <div id="erro-senha-letra-encarregado" class="mt-1 text-sm text-red-600 hidden"><span>❌</span> Pelo menos uma letra</div>
+      <div id="erro-senha-numero-encarregado" class="mt-1 text-sm text-red-600 hidden"><span>❌</span> Pelo menos um numero</div>
+
+    </div>
+  </div>
+
+  <div>
+    <label class="block text-sm font-medium text-gray-700 mb-1">Confirmar Palavra-passe</label>
+    <div class="relative">
+      <span class="absolute left-3 top-3.5 text-gray-400">
+        <i data-feather="lock"></i>
+      </span>
+      <input type="password"
+        id="confirmar-senha-encarregado-registro"
+        class="w-full pl-10 py-3 border rounded-xl focus:ring-2 focus:ring-blue-500"
+        placeholder="••••••">
+    </div>
+
+    <div id="erro-confirmarSenha-encarregado-registro" class="mt-1 text-sm text-red-600 hidden">
+
+    </div>
+  </div>
+
+  <button type="button" id="btn-criar-conta-encarregado" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-xl font-semibold">
+    Criar Conta Encarrregado
+  </button>
+<div class="text-center">
+  <button type="button"
+    onclick="btnLogin.click()"
+    class="text-sm text-gray-600 font-medium">
+    Já tem uma conta? <span class="hover:text-blue-600 transition font-semibold">Entrar</span>
+  </button>
+</div>
+
+</form>
+
+<!-- Formulários Professor -->
+    <form id="login-teacher" class="profile-form hidden space-y-6">
+
+  <div>
+    <label class="block text-sm font-medium text-gray-700 mb-1">Email institucional</label>
+    <div class="relative">
+      <span class="absolute left-3 top-3.5 text-gray-400">
+        <i data-feather="mail"></i>
+      </span>
+      <input id="email-professor-login" type="email" placeholder="professor@instituicao.edu"
+        class="w-full pl-10 pr-4 py-3 border rounded-xl focus:ring-2 focus:ring-blue-500">
+    </div>
+    <div id="erro-email-professor-login" class="mt-1 text-sm text-red-600 hidden">
+
+    </div>
+  </div>
+
+  <div>
+    <label class="block text-sm font-medium text-gray-700 mb-1">Palavra-passe</label>
+    <div class="relative">
+      <span class="absolute left-3 top-3.5 text-gray-400">
+        <i data-feather="lock"></i>
+      </span>
+      <input type="password" placeholder="••••••"
+        class="w-full pl-10 pr-4 py-3 border rounded-xl focus:ring-2 focus:ring-blue-500">
+    </div>
+
+  </div>
+
+  <p class="text-xs text-gray-500 font-bold ">
+    O acesso do professor pode estar sujeito à validação administrativa.
+  </p>
+
+  <button  class="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-xl font-semibold">
+    Entrar como Professor
+  </button>
+<div class="text-center">
+  <a href="#"
+     class="text-sm text-blue-600 hover:text-blue-700 font-medium transition">
+    Esqueci a palavra-passe
+  </a>
+</div>
+
+</form>
+<form id="register-teacher" class="profile-form hidden space-y-6">
+
+  <div>
+    <label class="block text-sm font-medium text-gray-700 mb-1">Nome Completo</label>
+    <div class="relative">
+      <span class="absolute left-3 top-3.5 text-gray-400">
+        <i data-feather="user"></i>
+      </span>
+      <input type="text"
+      id="nome-completo-professor-registro"
+      
+        class="w-full pl-10 py-3 border rounded-xl focus:ring-2 focus:ring-blue-500"
+        placeholder="Digite seu nome completo">
+        <div id="erro-nome-completo-professor-registro" class="mt-1 text-sm text-red-600 hidden">
+
+      </div>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-2 gap-4">
+
+  <div>
+    <label class="block text-sm font-medium text-gray-700 mb-1">Nº de Funcionário</label>
+    <input type="text"
+      id="numero-funcionario"
+      class="w-full py-3 px-4 border rounded-xl focus:ring-2 focus:ring-blue-500"
+      placeholder="000000">
+      <div id="erro-numero-funcionario-professor-registro" class="mt-1 text-sm text-red-600 hidden">
+
+      </div>
+  </div>
+
+  <div>
+    <label class="block text-sm font-medium text-gray-700 mb-1">Disciplina</label>
+    <input type="text"
+    id="disciplina-professor-registro"
+    
+      class="w-full py-3 px-4 border rounded-xl focus:ring-2 focus:ring-blue-500"
+      placeholder="Ex.: Matemática">
+      <div id="erro-disciplina-professor-registro" class="mt-1 text-sm text-red-600 hidden">
+
+      </div>
+  </div>
+
+</div>
+
+
+  <div>
+    <label class="block text-sm font-medium text-gray-700 mb-1">Email institucional</label>
+    <div class="relative">
+      <span class="absolute left-3 top-3.5 text-gray-400">
+        <i data-feather="mail"></i>
+      </span>
+      <input type="email"
+        id="email-professor-registro"
+        class="w-full pl-10 py-3 border rounded-xl focus:ring-2 focus:ring-blue-500"
+        placeholder="professor@instituicao.edu">
+    </div>
+
+    <div id="erro-email-professor-registro" class="mt-1 text-sm text-red-600 hidden">
+
+    </div>
+  </div>
+
+  <div class="flex gap-3 items-start bg-blue-50 border border-blue-200 rounded-xl p-4 text-sm text-blue-800">
+  <i data-feather="info" class="mt-0.5"></i>
+  <p>
+    O cadastro do professor estará sujeito à validação da administração da instituição.
+  </p>
+</div>
+
+
+  <div>
+    <label class="block text-sm font-medium text-gray-700 mb-1">Criar Palavra-passe</label>
+    <div class="relative">
+      <span class="absolute left-3 top-3.5 text-gray-400">
+        <i data-feather="lock"></i>
+      </span>
+      <input type="password"
+        id="senha-professor-registro"
+        class="w-full pl-10 py-3 border rounded-xl focus:ring-2 focus:ring-blue-500"
+        placeholder="••••••">
+    </div>
+
+    <div id="erro-senha-professor-registro" class="mt-1 text-sm text-red-600 hidden">
+
+      <div id="erro-senha-tamanho-professor" class="mt-1 text-sm text-red-600 "><span>❌</span> Mínimo de 8 caracteres</div>
+      <div id="erro-senha-letra-professor" class="mt-1 text-sm text-red-600 hidden"><span>❌</span> Pelo menos uma letra</div>
+      <div id="erro-senha-numero-professor" class="mt-1 text-sm text-red-600 hidden"><span>❌</span> Pelo menos um numero</div>
+
+    </div>
+  </div>
+
+<div>
+    <label class="block text-sm font-medium text-gray-700 mb-1">Confirmar Palavra-passe</label>
+    <div class="relative">
+      <span class="absolute left-3 top-3.5 text-gray-400">
+        <i data-feather="lock"></i>
+      </span>
+      <input  type="password"
+        id="confirmar-senha-professor-registro"
+        class="w-full pl-10 py-3 border rounded-xl focus:ring-2 focus:ring-blue-500"
+        placeholder="••••••">
+    </div>
+
+    <div id="erro-confirmarSenha-professor-registro" class="mt-1 text-sm text-red-600 hidden">
+
+      
+    </div>
+  </div>
+
+  <button type='button' id="btn-professor-registro" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-xl font-semibold">
+    Criar Conta Professor
+  </button>
+ <div class="text-center">
+  <button type="button"
+    onclick="btnLogin.click()"
+    class="text-sm text-gray-600 font-medium">
+    Já tem uma conta? <span class="hover:text-blue-600 transition font-semibold">Entrar</span>
+  </button>
+</div>
+
+
+</form>
+
+<!-- Formulários Admin -->
+      <form id="login-admin" class="profile-form hidden space-y-6">
+
+  <div>
+    <label class="block text-sm font-medium text-gray-700 mb-1">Email institucional</label>
+    <div class="relative">
+      <span class="absolute left-3 top-3.5 text-gray-400">
+        <i data-feather="mail"></i>
+      </span>
+      <input type="email" placeholder="admin@sgai.edu"
+        class="w-full pl-10 pr-4 py-3 border rounded-xl focus:ring-2 focus:ring-blue-500">
+    </div>
+  </div>
+
+  <div>
+    <label class="block text-sm font-medium text-gray-700 mb-1">Palavra-passe</label>
+    <div class="relative">
+      <span class="absolute left-3 top-3.5 text-gray-400">
+        <i data-feather="lock"></i>
+      </span>
+      <input type="password" placeholder="••••••"
+        class="w-full pl-10 pr-4 py-3 border rounded-xl focus:ring-2 focus:ring-blue-500">
+    </div>
+  </div>
+
+  <div>
+    <label class="block text-sm font-medium text-gray-700 mb-1">Código de Segurança (2FA)</label>
+    <div class="relative">
+      <span class="absolute left-3 top-3.5 text-gray-400">
+        <i data-feather="shield"></i>
+      </span>
+      <input type="text" placeholder="000000"
+        class="w-full pl-10 pr-4 py-3 border rounded-xl focus:ring-2 focus:ring-blue-500">
+    </div>
+  </div>
+
+<div class="flex gap-3 items-start bg-red-50 border border-red-200 rounded-xl p-4 text-sm text-red-800">
+  <i data-feather="shield" class="mt-0.5"></i>
+  <p>
+    Acesso restrito: Apenas administradores autorizados podem acessar esta área.
+  </p>
+</div>
+
+  <button class="w-full bg-red-600 hover:bg-red-700 text-white py-3 rounded-xl font-semibold">
+    Entrar como Administrador
+  </button>
+<div class="text-center">
+  <a href="#"
+     class="text-sm text-blue-600 hover:text-blue-700 font-medium transition">
+    Esqueci a palavra-passe
+  </a>
+</div>
+
+</form>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>

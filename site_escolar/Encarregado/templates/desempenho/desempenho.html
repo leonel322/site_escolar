@@ -1,0 +1,438 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SGAI - Desempenho Acadêmico</title>
+    
+   <!-- Tailwind CSS compilado localmente -->
+    <link href="{% static 'src/output.css' %}" rel="stylesheet">
+
+    <!-- Fonte Inter local -->
+    <link href="{% static 'src/fonts.css' %}" rel="stylesheet">
+
+    <!-- Ícones Lucide local -->
+    <script src="{% static 'src/lucide.min.js' %}"></script>
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
+        
+        /* Sidebar Icons Styling */
+        .nav-item {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            color: #64748b;
+            transition: all 0.2s;
+            margin-bottom: 8px;
+        }
+        .nav-item:hover { background-color: #f1f5f9; color: #0f172a; }
+        .nav-item.active {
+            background-color: #1e40af; /* Azul forte das imagens */
+            color: white;
+            box-shadow: 0 4px 6px -1px rgba(30, 64, 175, 0.3);
+        }
+
+        /* SVG Circle Animation for Score */
+        .circular-chart { display: block; margin: 0 auto; max-width: 80%; max-height: 250px; }
+        .circle-bg { fill: none; stroke: #e2e8f0; stroke-width: 3.8; }
+        .circle { fill: none; stroke-width: 3.8; stroke-linecap: round; stroke: #1e40af; }
+        .percentage { fill: #1e40af; font-family: 'Inter', sans-serif; font-weight: bold; font-size: 0.5em; text-anchor: middle; }
+    </style>
+</head>
+<body class="flex h-screen overflow-hidden text-slate-800">
+    {% csrf_token %}
+    <!-- SIDEBAR (Minimizada conforme imagens) -->
+    <aside class="w-20 bg-white border-r border-gray-200 hidden md:flex flex-col items-center py-6 z-20">
+        <!-- Menu Button (Hamburger style icon in sidebar top) -->
+        <div class="mb-8 p-2 text-gray-500 cursor-pointer hover:text-gray-900">
+            <i data-lucide="menu" class="w-6 h-6"></i>
+        </div>
+
+        <!-- Nav Items -->
+        <nav class="flex-1 w-full flex flex-col items-center px-2">
+            <a href="../dashboard.html" class="nav-item" title="Dashboard">
+                <i data-lucide="layout-grid" class="w-5 h-5"></i>
+            </a>
+            <a href="../estudantes_vinculados/estudantes_vinculados.html" class="nav-item" title="Alunos">
+                <i data-lucide="users" class="w-5 h-5"></i>
+            </a>
+            <a href="../desempenho/desempenho.html" class="nav-item active" title="Desempenho">
+                <i data-lucide="trending-up" class="w-5 h-5"></i>
+            </a>
+            <a href="../presenca/presenca.html" class="nav-item" title="Presenças">
+                <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+            </a>
+            <a href="../financas/financas.html" class="nav-item" title="Financeiro">
+                <i data-lucide="credit-card" class="w-5 h-5"></i>
+            </a>
+            <a href="../mensagen/mensagens.html" class="nav-item" title="Mensagens">
+                <i data-lucide="message-square" class="w-5 h-5"></i>
+            </a>
+        </nav>
+
+        <!-- Bottom Profile Icon -->
+        <a href="../perfil_encarregado/perfil.html" class="nav-item mt-auto mb-4" title="Perfil">
+            <i data-lucide="user" class="w-5 h-5"></i>
+        </a>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <div class="flex-1 flex flex-col min-w-0 overflow-hidden relative">
+        
+        <!-- HEADER (Logo, Search, Profile) -->
+        <header class="bg-white border-b border-gray-200 h-16 flex items-center justify-between px-6 z-10 sticky top-0">
+            <div class="flex items-center gap-4">
+                <div class="bg-[#1e40af] text-white p-1.5 rounded-lg flex items-center justify-center">
+                    <i data-lucide="graduation-cap" class="w-5 h-5"></i>
+                </div>
+                <span class="text-xl font-bold text-slate-900">SGAI</span>
+            </div>
+
+            <!-- Search Bar -->
+            <div class="hidden md:block w-96">
+                <div class="relative">
+                    <span class="absolute inset-y-0 left-0 flex items-center pl-3">
+                        <i data-lucide="search" class="w-4 h-4 text-gray-400"></i>
+                    </span>
+                    <input type="text" placeholder="Pesquisar..." class="w-full bg-slate-50 border border-gray-200 text-gray-700 text-sm rounded-lg py-2 pl-10 pr-4 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
+                </div>
+            </div>
+
+            <!-- Right Actions -->
+            <div class="flex items-center gap-5">
+                <button class="relative text-gray-500 hover:text-gray-700">
+                    <i data-lucide="bell" class="w-5 h-5"></i>
+                    <span class="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] font-bold rounded-full h-4 w-4 flex items-center justify-center">3</span>
+                </button>
+                
+                <div class="flex items-center gap-3 cursor-pointer">
+                    <div class="h-9 w-9 rounded-full bg-[#1e40af] flex items-center justify-center text-white text-sm font-semibold">
+                        <i data-lucide="user" class="w-4 h-4"></i>
+                    </div>
+                    <div class="hidden md:block text-right">
+                        <p class="text-xs font-bold text-gray-900">Bri</p>
+                        <p class="text-[10px] text-gray-500 uppercase">Encarregado de Educação</p>
+                    </div>
+                    <i data-lucide="chevron-down" class="w-4 h-4 text-gray-400"></i>
+                </div>
+            </div>
+        </header>
+
+        <!-- SCROLLABLE PAGE CONTENT -->
+        <main class="flex-1 overflow-y-auto p-6 md:p-8 bg-[#f8fafc]">
+            
+            <!-- Page Title -->
+            <div class="flex items-center gap-3 mb-6">
+                <button class="text-gray-400 hover:text-gray-600 transition-colors">
+                    <i data-lucide="chevron-left" class="w-6 h-6"></i>
+                </button>
+                <div>
+                    <h1 class="text-2xl font-bold text-slate-900">Desempenho Acadêmico</h1>
+                    <p class="text-slate-500 text-sm">Análise detalhada e evolução do aluno</p>
+                </div>
+            </div>
+
+            <!-- 1. STUDENT HERO CARD -->
+            <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-6 flex flex-col md:flex-row justify-between items-center gap-6">
+                <div class="flex items-center gap-5 w-full md:w-auto">
+                    <img src="WhatsApp Image 2026-01-31 at 22.53.25.jpeg" class="w-20 h-20 rounded-full object-cover border-2 border-white shadow-sm" alt="Student">
+                    <div>
+                        <h2 class="text-2xl font-bold text-slate-900">Paulo Satindo</h2>
+                        <div class="flex items-center gap-2 text-slate-500 text-sm mt-1">
+                            <i data-lucide="book-open" class="w-4 h-4"></i>
+                            <span>12ª Classe - Turma B</span>
+                            <span class="text-gray-300">•</span>
+                            <i data-lucide="calendar" class="w-4 h-4"></i>
+                            <span>2025/2026</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-8 w-full md:w-auto justify-end">
+                    <div class="text-center">
+                        <p class="text-xs text-slate-400 mb-1">Score Geral</p>
+                        <div class="relative w-16 h-16">
+                            <svg viewBox="0 0 36 36" class="circular-chart">
+                                <path class="circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                                <path class="circle" stroke-dasharray="85, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                            </svg>
+                            <span class="absolute inset-0 flex items-center justify-center text-lg font-bold text-[#1e40af]">85</span>
+                        </div>
+                    </div>
+                    <div class="bg-green-50 border border-green-100 rounded-lg px-4 py-2 text-center">
+                        <p class="text-[10px] text-green-600 font-bold uppercase tracking-wider mb-0.5">STATUS</p>
+                        <p class="text-green-700 font-bold text-lg">Estável</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. KPI CARDS -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                <!-- Card 1 -->
+                <div class="bg-white p-5 rounded-xl border border-gray-200 shadow-sm relative">
+                    <div class="flex justify-between items-start mb-2">
+                        <span class="text-slate-500 text-sm">Média Geral</span>
+                        <i data-lucide="bookmark" class="w-4 h-4 text-blue-600"></i>
+                    </div>
+                    <h3 class="text-3xl font-bold text-slate-900">16.2</h3>
+                    <p class="text-xs text-green-600 font-medium mt-2 flex items-center">
+                        <i data-lucide="trending-up" class="w-3 h-3 mr-1"></i> +0.5 vs trimestre anterior
+                    </p>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="bg-white p-5 rounded-xl border border-gray-200 shadow-sm relative">
+                    <div class="flex justify-between items-start mb-2">
+                        <span class="text-slate-500 text-sm">Melhor Disciplina</span>
+                        <i data-lucide="trending-up" class="w-4 h-4 text-green-500"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-slate-900">Inglês</h3>
+                    <p class="text-xs text-slate-500 mt-2">Nota: 19 valores</p>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="bg-white p-5 rounded-xl border border-gray-200 shadow-sm relative">
+                    <div class="flex justify-between items-start mb-2">
+                        <span class="text-slate-500 text-sm">Ponto de Atenção</span>
+                        <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-500"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-slate-900">Programacao</h3>
+                    <p class="text-xs text-red-500 font-medium mt-2 flex items-center">
+                        <i data-lucide="trending-down" class="w-3 h-3 mr-1"></i> Queda de 1.2 valores
+                    </p>
+                </div>
+            </div>
+
+            <!-- 3. CHART & ANALYSIS GRID -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+                
+                <!-- Chart Section -->
+                <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm col-span-1 lg:col-span-2">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="font-bold text-lg text-slate-900">Evolução Acadêmica</h3>
+                        <select class="bg-gray-50 border border-gray-200 text-gray-700 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block px-3 py-1.5">
+                            <option>Trimestre</option>
+                            <option>Anual</option>
+                        </select>
+                    </div>
+                    <div class="h-64">
+                        <canvas id="gradeChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Intelligent Analysis Section -->
+                <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm col-span-1">
+                    <div class="flex items-center gap-2 mb-6">
+                        <div class="bg-purple-50 p-1.5 rounded text-purple-600">
+                            <i data-lucide="sparkles" class="w-4 h-4"></i>
+                        </div>
+                        <h3 class="font-bold text-lg text-slate-900">Análise Inteligente</h3>
+                    </div>
+
+                    <div class="space-y-3">
+                        <!-- Green Insight -->
+                        <div class="bg-green-50 border border-green-100 p-3 rounded-lg flex items-start gap-3">
+                            <i data-lucide="trending-up" class="w-4 h-4 text-green-600 mt-0.5 flex-shrink-0"></i>
+                            <p class="text-sm text-green-800 font-medium leading-tight">
+                                Melhoria consistente em Matemática nas últimas 3 avaliações.
+                            </p>
+                        </div>
+
+                        <!-- Yellow Insight -->
+                        <div class="bg-yellow-50 border border-yellow-100 p-3 rounded-lg flex items-start gap-3">
+                            <i data-lucide="alert-circle" class="w-4 h-4 text-yellow-600 mt-0.5 flex-shrink-0"></i>
+                            <p class="text-sm text-yellow-800 font-medium leading-tight">
+                                Queda leve em Programacao. Recomendamos comprar um PC Gamer para estudos.
+                            </p>
+                        </div>
+
+                        <!-- Red Insight -->
+                        <div class="bg-red-50 border border-red-100 p-3 rounded-lg flex items-start gap-3">
+                            <i data-lucide="alert-triangle" class="w-4 h-4 text-red-600 mt-0.5 flex-shrink-0"></i>
+                            <p class="text-sm text-red-800 font-medium leading-tight">
+                                Física está próximo da média da turma. Incentivar participação.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="mt-6 text-center">
+                        <a href="#" class="text-sm text-blue-600 font-medium hover:underline">Ver relatório completo</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. TABLE SECTION -->
+            <div class="bg-white rounded-xl shadow-sm border border-gray-200 mb-6 overflow-hidden">
+                <div class="px-6 py-5 border-b border-gray-200 flex justify-between items-center">
+                    <h3 class="font-bold text-lg text-slate-900">Desempenho por Disciplina</h3>
+                    <a href="#" class="text-sm text-blue-600 font-medium hover:text-blue-700">Ver todas</a>
+                </div>
+                
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead>
+                            <tr class="bg-gray-50 text-left">
+                                <th class="px-6 py-3 text-xs font-bold text-slate-400 uppercase tracking-wider">Disciplina</th>
+                                <th class="px-6 py-3 text-xs font-bold text-slate-400 uppercase tracking-wider">Nota Atual</th>
+                                <th class="px-6 py-3 text-xs font-bold text-slate-400 uppercase tracking-wider">Média Turma</th>
+                                <th class="px-6 py-3 text-xs font-bold text-slate-400 uppercase tracking-wider text-center">Tendência</th>
+                                <th class="px-6 py-3 text-xs font-bold text-slate-400 uppercase tracking-wider text-center">Status</th>
+                                <th class="px-6 py-3 text-xs font-bold text-slate-400 uppercase tracking-wider"></th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-100">
+                            <!-- Row 1 -->
+                            <tr class="hover:bg-gray-50 transition-colors">
+                                <td class="px-6 py-4 text-sm font-medium text-slate-900">Matemática</td>
+                                <td class="px-6 py-4 text-sm font-bold text-slate-900">16</td>
+                                <td class="px-6 py-4 text-sm text-slate-500">14</td>
+                                <td class="px-6 py-4 text-center"><i data-lucide="trending-up" class="w-4 h-4 text-green-500 inline"></i></td>
+                                <td class="px-6 py-4 text-center"><span class="bg-blue-50 text-blue-700 text-xs font-semibold px-3 py-1 rounded-full">Bom</span></td>
+                                <td class="px-6 py-4 text-right"><i data-lucide="chevron-right" class="w-5 h-5 text-gray-300"></i></td>
+                            </tr>
+                            <!-- Row 2 -->
+                            <tr class="hover:bg-gray-50 transition-colors">
+                                <td class="px-6 py-4 text-sm font-medium text-slate-900">SEAC</td>
+                                <td class="px-6 py-4 text-sm font-bold text-slate-900">17</td>
+                                <td class="px-6 py-4 text-sm text-slate-500">15</td>
+                                <td class="px-6 py-4 text-center"><i data-lucide="trending-up" class="w-4 h-4 text-green-500 inline"></i></td>
+                                <td class="px-6 py-4 text-center"><span class="bg-blue-50 text-blue-700 text-xs font-semibold px-3 py-1 rounded-full">Bom</span></td>
+                                <td class="px-6 py-4 text-right"><i data-lucide="chevron-right" class="w-5 h-5 text-gray-300"></i></td>
+                            </tr>
+                            <!-- Row 3 -->
+                            <tr class="hover:bg-gray-50 transition-colors">
+                                <td class="px-6 py-4 text-sm font-medium text-slate-900">Física</td>
+                                <td class="px-6 py-4 text-sm font-bold text-slate-900">14</td>
+                                <td class="px-6 py-4 text-sm text-slate-500">13</td>
+                                <td class="px-6 py-4 text-center"><i data-lucide="minus" class="w-4 h-4 text-gray-400 inline"></i></td>
+                                <td class="px-6 py-4 text-center"><span class="bg-yellow-50 text-yellow-700 text-xs font-semibold px-3 py-1 rounded-full">Atenção</span></td>
+                                <td class="px-6 py-4 text-right"><i data-lucide="chevron-right" class="w-5 h-5 text-gray-300"></i></td>
+                            </tr>
+                            <!-- Row 4 -->
+                            <tr class="hover:bg-gray-50 transition-colors">
+                                <td class="px-6 py-4 text-sm font-medium text-slate-900">Empreendedorismo</td>
+                                <td class="px-6 py-4 text-sm font-bold text-slate-900">15</td>
+                                <td class="px-6 py-4 text-sm text-slate-500">14</td>
+                                <td class="px-6 py-4 text-center"><i data-lucide="trending-up" class="w-4 h-4 text-green-500 inline"></i></td>
+                                <td class="px-6 py-4 text-center"><span class="bg-blue-50 text-blue-700 text-xs font-semibold px-3 py-1 rounded-full">Bom</span></td>
+                                <td class="px-6 py-4 text-right"><i data-lucide="chevron-right" class="w-5 h-5 text-gray-300"></i></td>
+                            </tr>
+                             <!-- Row 5 -->
+                             <tr class="hover:bg-gray-50 transition-colors">
+                                <td class="px-6 py-4 text-sm font-medium text-slate-900">Ingles</td>
+                                <td class="px-6 py-4 text-sm font-bold text-slate-900">18</td>
+                                <td class="px-6 py-4 text-sm text-slate-500">16</td>
+                                <td class="px-6 py-4 text-center"><i data-lucide="trending-up" class="w-4 h-4 text-green-500 inline"></i></td>
+                                <td class="px-6 py-4 text-center"><span class="bg-green-50 text-green-700 text-xs font-semibold px-3 py-1 rounded-full">Excelente</span></td>
+                                <td class="px-6 py-4 text-right"><i data-lucide="chevron-right" class="w-5 h-5 text-gray-300"></i></td>
+                            </tr>
+                             <!-- Row 6 -->
+                             <tr class="hover:bg-gray-50 transition-colors">
+                                <td class="px-6 py-4 text-sm font-medium text-slate-900">Programacao</td>
+                                <td class="px-6 py-4 text-sm font-bold text-slate-900">13</td>
+                                <td class="px-6 py-4 text-sm text-slate-500">14</td>
+                                <td class="px-6 py-4 text-center"><i data-lucide="trending-down" class="w-4 h-4 text-red-500 inline"></i></td>
+                                <td class="px-6 py-4 text-center"><span class="bg-yellow-50 text-yellow-700 text-xs font-semibold px-3 py-1 rounded-full">Atenção</span></td>
+                                <td class="px-6 py-4 text-right"><i data-lucide="chevron-right" class="w-5 h-5 text-gray-300"></i></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 5. BOTTOM ACTIONS -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                
+                <button class="bg-white p-4 rounded-xl border border-gray-200 shadow-sm flex items-center justify-center gap-3 hover:bg-gray-50 transition-colors group">
+                    <div class="bg-blue-50 text-blue-600 p-2 rounded-lg group-hover:bg-blue-100">
+                        <i data-lucide="message-circle" class="w-5 h-5"></i>
+                    </div>
+                    <span class="font-medium text-slate-700">Falar com Professor</span>
+                </button>
+
+                <button class="bg-white p-4 rounded-xl border border-gray-200 shadow-sm flex items-center justify-center gap-3 hover:bg-gray-50 transition-colors group">
+                    <div class="bg-green-50 text-green-600 p-2 rounded-lg group-hover:bg-green-100">
+                        <i data-lucide="download" class="w-5 h-5"></i>
+                    </div>
+                    <span class="font-medium text-slate-700">Baixar Boletim (PDF)</span>
+                </button>
+
+                <button class="bg-white p-4 rounded-xl border border-gray-200 shadow-sm flex items-center justify-center gap-3 hover:bg-gray-50 transition-colors group">
+                    <div class="bg-purple-50 text-purple-600 p-2 rounded-lg group-hover:bg-purple-100">
+                        <i data-lucide="calendar" class="w-5 h-5"></i>
+                    </div>
+                    <span class="font-medium text-slate-700">Ver Presenças</span>
+                </button>
+
+            </div>
+
+            <!-- Footer Padding -->
+            <div class="h-10"></div>
+        </main>
+    </div>
+
+    <!-- SCRIPT (Chart & Icons) -->
+    <script>
+        // Initialize Icons
+        lucide.createIcons();
+
+        // Chart.js Configuration
+        const ctx = document.getElementById('gradeChart').getContext('2d');
+        const gradeChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: ['Set', 'Out', 'Nov', 'Dez', 'Jan', 'Fev'],
+                datasets: [{
+                    label: 'Média do Aluno',
+                    data: [14.8, 15.2, 16.0, 15.8, 16.5, 17.0], // Dados simulados para bater com a imagem
+                    borderColor: '#1e40af', // Blue
+                    backgroundColor: 'rgba(30, 64, 175, 0.05)',
+                    borderWidth: 3,
+                    tension: 0.4, // Curva suave
+                    fill: true,
+                    pointRadius: 0, // Remove bolinhas como na imagem
+                    pointHoverRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        mode: 'index',
+                        intersect: false,
+                        backgroundColor: '#1e293b',
+                        titleColor: '#fff',
+                        bodyColor: '#cbd5e1',
+                        padding: 10
+                    }
+                },
+                scales: {
+                    y: {
+                        min: 0,
+                        max: 20,
+                        grid: {
+                            color: '#f1f5f9',
+                            borderDash: [5, 5] // Linhas tracejadas
+                        },
+                        ticks: { color: '#64748b' }
+                    },
+                    x: {
+                        grid: { display: false },
+                        ticks: { color: '#64748b' }
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>

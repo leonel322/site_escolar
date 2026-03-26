@@ -1,0 +1,268 @@
+{%load static %}
+<!DOCTYPE html>
+<html lang="pt-pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SGAI - Dashboard Encarregado</title>
+    
+    <!-- Tailwind CSS -->
+    <link href="{% static 'src/output.css' %}" rel="stylesheet" >
+    
+    <!-- Fonte Inter -->
+    <link href="{% static 'src/fonts.css' %}" rel="stylesheet">
+    
+    <!-- Ícones Lucide -->
+    <script src="{% static 'src/lucide.min.js'%}"></script>
+
+    <script type="module", src="{% static 'dashboard/auth.js' %}"></script>
+    <script type="module", src="{% static 'dashboard/main.js' %}"></script>
+    <script type="module", src="{% static 'utils/Mensagens.js' %}"></script>
+    <script type="module", src="{% static 'utils_encarregado/navegacao.js'%}" defer></script>
+
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f9fafb; }
+        
+        /* Estilos personalizados para a Sidebar Ativa */
+        .sidebar-item.active {
+            background-color: #1e40af; /* Azul Escuro */
+            color: white;
+        }
+        .sidebar-item:not(.active):hover {
+            background-color: #f3f4f6;
+            color: #111827;
+        }
+
+        .grid-container{
+            
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+        }
+ 
+    </style>
+</head>
+<body class="flex h-screen overflow-hidden">
+    {% csrf_token %}
+    <!-- SIDEBAR -->
+    <aside class="w-64 bg-white border-r border-gray-200 hidden md:flex flex-col">
+        <!-- Logo Area -->
+        <div class="h-16 flex items-center px-6 border-b border-gray-100">
+            <!-- Espaço reservado para o logo conforme a imagem (Barra branca superior esquerda) -->
+        </div>
+
+        <!-- Menu de Navegação -->
+        <nav class="flex-1 px-4 py-6 space-y-2 overflow-y-auto">
+            
+            <a href="#" class="sidebar-item active flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-colors" onclick="setActive(this)">
+                <i data-lucide="layout-grid" class="w-5 h-5 mr-3"></i>
+                Dashboard
+            </a>
+
+            <button id="btn-pagina-alunos-vinculados" class="sidebar-item flex items-center px-4 py-3 text-sm font-medium text-gray-600 rounded-lg transition-colors">
+                <i data-lucide="users" class="w-5 h-5 mr-3"></i>
+                Alunos Vinculados
+            </button>
+
+            <button id="btn-pagina-desempenho" class="sidebar-item flex items-center px-4 py-3 text-sm font-medium text-gray-600 rounded-lg transition-colors">
+                <i data-lucide="trending-up" class="w-5 h-5 mr-3"></i>
+                Desempenho
+            </button>
+
+            <button id="btn-pagina-presenca" class="sidebar-item flex items-center px-4 py-3 text-sm font-medium text-gray-600 rounded-lg transition-colors">
+                <i data-lucide="check-circle-2" class="w-5 h-5 mr-3"></i>
+                Presenças
+            </button>
+
+            <button id="btn-pagina-financas" class="sidebar-item flex items-center px-4 py-3 text-sm font-medium text-gray-600 rounded-lg transition-colors" >
+                <i data-lucide="credit-card" class="w-5 h-5 mr-3"></i>
+                Financeiro
+            </button>
+
+            <button id="btn-pagina-mensagem" class="sidebar-item flex items-center px-4 py-3 text-sm font-medium text-gray-600 rounded-lg transition-colors" >
+                <i data-lucide="credit-card" class="w-5 h-5 mr-3"></i>
+                Mensagens
+            </button>
+
+            <button id="btn-pagina-perfil" class="sidebar-item flex items-center px-4 py-3 text-sm font-medium text-gray-600 rounded-lg transition-colors" >
+                <i data-lucide="credit-card" class="w-5 h-5 mr-3"></i>
+                Perfil
+            </button>
+
+        </nav>
+    </aside>
+
+    <!-- CONTEÚDO PRINCIPAL -->
+    <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
+        
+        <!-- TOP HEADER -->
+        <header class="bg-white border-b border-gray-200 h-20 flex items-center justify-between px-8">
+            <div class="flex items-center">
+                <!-- Mobile Menu Button -->
+                <button class="md:hidden p-2 rounded-md text-gray-400 hover:text-gray-500 mr-4">
+                    <i data-lucide="menu" class="w-6 h-6"></i>
+                </button>
+                
+                <!-- Logo & Nome -->
+                <div class="flex items-center text-[#1e40af] font-bold text-xl mr-12">
+                    <div class="bg-[#1e40af] text-white p-1.5 rounded-lg mr-2">
+                        <i data-lucide="graduation-cap" class="w-6 h-6"></i>
+                    </div>
+                    SGAI
+                </div>
+
+                <!-- Search Bar -->
+                <div class="relative hidden md:block w-96">
+                    <span class="absolute inset-y-0 left-0 flex items-center pl-3">
+                        <i data-lucide="search" class="w-5 h-5 text-gray-400"></i>
+                    </span>
+                    <input type="text" placeholder="Pesquisar..." class="w-full bg-gray-50 text-gray-600 border border-gray-200 rounded-lg py-2.5 pl-10 pr-4 focus:outline-none focus:ring-2 focus:ring-blue-100">
+                </div>
+            </div>
+
+            <!-- Right Actions -->
+            <div class="flex items-center space-x-6">
+                <button class="relative text-gray-500 hover:text-gray-700">
+                    <i data-lucide="bell" class="w-6 h-6"></i>
+                    <span id="quantidade-notificacao" class="absolute -top-1 -right-1 bg-red-500 text-white text-xs font-bold rounded-full h-4 w-4 flex items-center justify-center">3</span>
+                </button>
+                
+                <div class="flex items-center">
+                    <div class="h-10 w-10 rounded-full bg-[#1e40af] flex items-center justify-center text-white font-semibold">
+                        <i data-lucide="user" class="w-5 h-5"></i>
+                    </div>
+                    <div class="ml-3 hidden md:block">
+                        <p id="nome-encarregado" class="text-sm font-semibold text-gray-900">nome Encarregado</p>
+                        <p class="text-xs text-gray-500">Encarregado de Educação</p>
+                    </div>
+                   <!-- <i data-lucide="chevron-down" class="w-4 h-4 text-gray-400 ml-2"></i>-->
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Scrollable Area -->
+        <main class="flex-1 overflow-y-auto p-8">
+            
+            <!-- Título da Página -->
+            <div class="mb-8">
+                <h1 class="text-2xl font-bold text-gray-900 flex items-center gap-2">
+                    Acompanhamento Familiar <span></span>
+                </h1>
+                <p class="text-gray-500 mt-1">Visão completa do desempenho dos seus educandos</p>
+            </div>
+
+            <!-- KPI Cards / Estatísticas -->
+            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6 mb-8">
+                
+                <!-- Card 1 -->
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 relative">
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <p id="media-geral" class="text-gray-500 text-sm">Média Geral</p>
+                            <h3 id="numero-media-geral" class="text-3xl font-bold text-gray-900 mt-1">numero media</h3>
+                        </div>
+                        <div class="bg-green-50 p-3 rounded-lg">
+                            <i data-lucide="medal" class="w-6 h-6 text-green-600"></i>
+                        </div>
+                    </div>
+                    <p class="text-green-600 text-sm font-medium flex items-center">
+                        <i data-lucide="trending-up" class="w-4 h-4 mr-1"></i> 5%
+                    </p>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 relative">
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <p class="text-gray-500 text-sm">Frequência Média</p>
+                            <h3 id="frequencia-media-aluno" class="text-3xl font-bold text-gray-900 mt-1">frequencia media</h3>
+                        </div>
+                        <div class="bg-blue-50 p-3 rounded-lg">
+                            <i data-lucide="check-circle" class="w-6 h-6 text-blue-600"></i>
+                        </div>
+                    </div>
+                    <p class="text-green-600 text-sm font-medium flex items-center">
+                        <i data-lucide="trending-up" class="w-4 h-4 mr-1"></i> 1.5%
+                    </p>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 relative">
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <p class="text-gray-500 text-sm">Alertas Ativos</p>
+                            <h3 id="quantidade-alertas" class="text-3xl font-bold text-gray-900 mt-1">quantidade alertas</h3>
+                        </div>
+                        <div class="bg-orange-50 p-3 rounded-lg">
+                            <i data-lucide="alert-triangle" class="w-6 h-6 text-orange-500"></i>
+                        </div>
+                    </div>
+                    <!-- Spacer to align height -->
+                    <div class="h-5"></div>
+                </div>
+
+                <!-- Card 4 -->
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 relative">
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <p class="text-gray-500 text-sm">Pagamentos Pendentes</p>
+                            <h3 id="quantidade-pagamentos" class="text-3xl font-bold text-gray-900 mt-1">1</h3>
+                        </div>
+                        <div class="bg-red-50 p-3 rounded-lg">
+                            <i data-lucide="dollar-sign" class="w-6 h-6 text-red-600"></i>
+                        </div>
+                    </div>
+                    <!-- Spacer -->
+                    <div class="h-5"></div>
+                </div>
+            </div>
+
+            <!-- Seção de Alunos Vinculados -->
+             <div class="mb-8">
+             <h2 class="text-xl font-bold text-gray-900 mb-4">Alunos Vinculados</h2>
+                <div class="grid-container" id="card-container">
+            
+                </div>
+            </div>
+            
+
+
+                    
+
+            <!-- Bottom Grid: Histórico de Pagamentos & Alertas -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                
+                <!-- Coluna Esquerda: Histórico de Pagamentos -->
+                <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-xl font-bold text-gray-900">Histórico de Pagamentos</h2>
+                        <button id="btn-ver-mais-historico" class="text-blue-700 text-sm font-medium hover:underline n">Ver todos</button>
+                    </div>
+
+                    <div id="historico-pagamento" class="space-y-4 n">
+                        
+                        
+                    </div>
+                </div>
+
+                <!-- Coluna Direita: Alertas e Notificações -->
+                <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-xl font-bold text-gray-900">Alertas e Notificações</h2>
+                        <button id="btn-ver-mais-notificacao" class="text-blue-700 text-sm font-medium hover:underline">Ver todos</button>
+                    </div>
+
+                    <div class="space-y-4 " id="div-notificacao-normal">
+                        
+
+                        
+                    </div>
+                </div>
+
+            </div>
+
+        </main>
+    </div>
+
+</body>
+</html>

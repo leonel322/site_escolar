@@ -1,0 +1,570 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-AO">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SGAI - Financeiro do Aluno</title>
+    <!-- Tailwind CSS compilado localmente -->
+    <link href="{% static 'src/output.css' %}" rel="stylesheet">
+
+    <!-- Fonte Inter local -->
+    <link href="{% static 'src/fonts.css' %}" rel="stylesheet">
+
+    <!-- Ícones Lucide local -->
+    <script src="{% static 'src/lucide.min.js' %}"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8', // Azul SGAI
+                            900: '#1e3a8a',
+                        },
+                        status: {
+                            success: '#10b981',
+                            successBg: '#d1fae5',
+                            warning: '#f59e0b',
+                            warningBg: '#fef3c7',
+                            error: '#ef4444',
+                            errorBg: '#fee2e2',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Estilos personalizados para a barra de rolagem e detalhes */
+        body { background-color: #F3F4F6; }
+        .sidebar-item.active {
+            background-color: #1d4ed8;
+            color: white;
+        }
+        .sidebar-item:hover:not(.active) {
+            background-color: #eff6ff;
+            color: #1d4ed8;
+        }
+        /* Animação suave para o acordeão */
+        .details-content {
+            transition: max-height 0.3s ease-in-out, opacity 0.3s ease-in-out;
+            max-height: 0;
+            opacity: 0;
+            overflow: hidden;
+        }
+        .details-content.open {
+            max-height: 500px;
+            opacity: 1;
+        }
+    </style>
+</head>
+<body class="flex h-screen overflow-hidden">
+    {% csrf_token %}
+    <!-- 1. SIDEBAR (Navegação Principal) -->
+    <aside class="w-64 bg-white border-r border-gray-200 hidden md:flex flex-col z-10">
+        <div class="h-16 flex items-center px-6 border-b border-gray-200">
+            <div class="flex items-center gap-2 text-brand-700 font-bold text-xl">
+                <i class="ph-fill ph-graduation-cap text-2xl"></i>
+                SGAI
+            </div>
+        </div>
+        
+        <nav class="flex-1 py-6 px-3 space-y-1">
+            <a href="../dashboard.html" class="sidebar-item flex items-center gap-3 px-3 py-2 rounded-lg text-gray-600 font-medium">
+                <i class="ph ph-squares-four text-xl"></i> Dashboard
+            </a>
+            <a href="../estudantes_vinculados/estudantes_vinculados.html" class="sidebar-item flex items-center gap-3 px-3 py-2 rounded-lg text-gray-600 font-medium">
+                <i class="ph ph-users text-xl"></i> Alunos Vinculados
+            </a>
+            <a href="../desempenho/desempenho.html" class="sidebar-item flex items-center gap-3 px-3 py-2 rounded-lg text-gray-600 font-medium">
+                <i class="ph ph-trend-up text-xl"></i> Desempenho
+            </a>
+            <a href="../presenca/presenca.html" class="sidebar-item flex items-center gap-3 px-3 py-2 rounded-lg text-gray-600 font-medium">
+                <i class="ph ph-check-circle text-xl"></i> Assiduidade
+            </a>
+            <!-- Item Ativo -->
+            <a href="../financas/financas.html" class="sidebar-item active flex items-center gap-3 px-3 py-2 rounded-lg font-medium shadow-sm">
+                <i class="ph ph-credit-card text-xl"></i> Financeiro
+            </a>
+            <a href="../mensagen/mensagens.html" class="sidebar-item flex items-center gap-3 px-3 py-2 rounded-lg text-gray-600 font-medium">
+                <i class="ph ph-chat-circle-dots text-xl"></i> Mensagens
+            </a>
+
+             <a href="../perfil_encarregado/perfil.html" class="sidebar-item flex items-center gap-3 px-3 py-2 rounded-lg text-gray-600 font-medium mt-8">
+                <i class="ph ph-user text-xl"></i> Perfil
+            </a>
+        </nav>
+    </aside>
+
+    <!-- ÁREA PRINCIPAL -->
+    <main class="flex-1 flex flex-col h-screen overflow-hidden relative">
+        
+        <!-- 2. TOPBAR -->
+        <header class="h-16 bg-white border-b border-gray-200 flex items-center justify-between px-6 shrink-0">
+            <div class="flex items-center gap-4">
+                <button class="md:hidden text-gray-600"><i class="ph ph-list text-2xl"></i></button>
+                <h1 class="text-xl font-semibold text-gray-800">Gestão Financeira</h1>
+            </div>
+            
+            <div class="flex items-center gap-6">
+                <!-- Barra de Pesquisa -->
+                <div class="hidden md:flex items-center bg-gray-100 rounded-lg px-3 py-2 w-64">
+                    <i class="ph ph-magnifying-glass text-gray-400 text-lg"></i>
+                    <input type="text" placeholder="Pesquisar..." class="bg-transparent border-none outline-none text-sm ml-2 w-full text-gray-700">
+                </div>
+                
+                <div class="flex items-center gap-4">
+                    <button class="relative text-gray-500 hover:text-brand-600">
+                        <i class="ph ph-bell text-2xl"></i>
+                        <span class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center">3</span>
+                    </button>
+                    
+                    <div class="flex items-center gap-3 border-l pl-4 border-gray-200">
+                        <div class="bg-brand-600 text-white rounded-full w-9 h-9 flex items-center justify-center font-bold">B</div>
+                        <div class="hidden md:block">
+                            <p class="text-sm font-semibold text-gray-800">Bri</p>
+                            <p class="text-xs text-gray-500">Encarregado de Educação</p>
+                        </div>
+                        <i class="ph ph-caret-down text-gray-400 cursor-pointer"></i>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- CONTEÚDO COM SCROLL -->
+        <div class="flex-1 overflow-y-auto p-6 space-y-6">
+
+            <!-- 2. CABEÇALHO DO ALUNO & STATUS -->
+            <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 flex flex-col md:flex-row items-center justify-between gap-6">
+                <div class="flex items-center gap-5 w-full md:w-auto">
+                    <div class="relative">
+                        <img src="WhatsApp Image 2026-01-31 at 22.53.25.jpeg" alt="Aluno" class="w-16 h-16 rounded-full object-cover border-2 border-brand-100">
+                    </div>
+                    <div>
+                        <h2 class="text-xl font-bold text-gray-900">Paulo Satindo</h2>
+                        <div class="flex items-center gap-2 text-gray-500 text-sm mt-1">
+                            <span class="bg-gray-100 px-2 py-0.5 rounded text-gray-600">12ª Classe - Turma B</span>
+                            <span>•</span>
+                            <span>Ano Letivo 2025/26</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Status Badge Grande -->
+                <div class="bg-status-warningBg border border-status-warning text-status-warning px-5 py-3 rounded-lg flex items-center gap-3 w-full md:w-auto justify-center md:justify-start">
+                    <i class="ph-fill ph-clock-countdown text-2xl"></i>
+                    <div>
+                        <p class="text-xs font-bold uppercase tracking-wider opacity-80">Status Financeiro</p>
+                        <p class="font-bold">Pagamento Próximo</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 6. ALERTAS FINANCEIROS (Condicional) -->
+            <div class="bg-red-50 border-l-4 border-red-500 p-4 rounded-r shadow-sm flex items-start justify-between">
+                <div class="flex gap-3">
+                    <i class="ph-fill ph-warning-circle text-red-500 text-xl mt-0.5"></i>
+                    <div>
+                        <h3 class="text-red-800 font-semibold text-sm">Atenção: Mensalidade de Outubro em atraso</h3>
+                        <p class="text-red-600 text-sm mt-1">O pagamento venceu há 5 dias. Uma multa de 2,500 Kz foi aplicada automaticamente.</p>
+                    </div>
+                </div>
+                <button class="text-sm bg-white border border-red-200 text-red-700 px-3 py-1.5 rounded hover:bg-red-50 font-medium transition-colors" onclick="scrollToDebt()">
+                    Resolver agora
+                </button>
+            </div>
+
+            <!-- 3. RESUMO FINANCEIRO (CARDS) -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <!-- Card 1: Pago -->
+                <div class="bg-white p-5 rounded-xl border border-gray-200 shadow-sm relative overflow-hidden">
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="bg-green-100 p-2 rounded-lg text-green-600">
+                            <i class="ph ph-check-circle text-2xl"></i>
+                        </div>
+                        <span class="text-xs font-medium text-gray-400 bg-gray-50 px-2 py-1 rounded">Anual</span>
+                    </div>
+                    <div>
+                        <p class="text-gray-500 text-sm font-medium">Total Pago</p>
+                        <h3 class="text-2xl font-bold text-gray-900 mt-1">450,000 Kz</h3>
+                        <p class="text-xs text-green-600 mt-2 flex items-center gap-1">
+                            <i class="ph-bold ph-trend-up"></i> Em dia até Setembro
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Card 2: Dívida -->
+                <div class="bg-white p-5 rounded-xl border border-red-100 shadow-sm relative overflow-hidden ring-1 ring-red-50">
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="bg-red-100 p-2 rounded-lg text-red-600">
+                            <i class="ph ph-warning text-2xl"></i>
+                        </div>
+                        <span class="text-xs font-medium text-red-600 bg-red-50 px-2 py-1 rounded">Ação Necessária</span>
+                    </div>
+                    <div>
+                        <p class="text-gray-500 text-sm font-medium">Total em Dívida</p>
+                        <h3 class="text-2xl font-bold text-red-600 mt-1">24,500 Kz</h3>
+                        <p class="text-xs text-gray-400 mt-2">Inclui multas aplicadas</p>
+                    </div>
+                </div>
+
+                <!-- Card 3: Próximo Vencimento -->
+                <div class="bg-white p-5 rounded-xl border border-gray-200 shadow-sm">
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="bg-blue-100 p-2 rounded-lg text-brand-600">
+                            <i class="ph ph-calendar-blank text-2xl"></i>
+                        </div>
+                    </div>
+                    <div>
+                        <p class="text-gray-500 text-sm font-medium">Próximo Pagamento</p>
+                        <h3 class="text-xl font-bold text-gray-900 mt-1">05/11/2025</h3>
+                        <p class="text-sm text-gray-600">21,000 Kz (Mensalidade Nov)</p>
+                    </div>
+                </div>
+
+                <!-- Card 4: Progresso Visual -->
+                <div class="bg-white p-5 rounded-xl border border-gray-200 shadow-sm flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-500 text-sm font-medium">Progresso Anual</p>
+                        <h3 class="text-2xl font-bold text-gray-900 mt-1">75%</h3>
+                        <p class="text-xs text-gray-400 mt-1">do total previsto</p>
+                    </div>
+                    <!-- Gráfico Donut CSS Puro -->
+                    <div class="relative w-16 h-16 rounded-full" style="background: conic-gradient(#10b981 0% 75%, #f3f4f6 75% 100%);">
+                        <div class="absolute inset-2 bg-white rounded-full flex items-center justify-center">
+                            <i class="ph-fill ph-chart-pie-slice text-brand-600 text-xl"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 7. FILTROS E AÇÕES RÁPIDAS -->
+            <div class="flex flex-col md:flex-row justify-between items-center gap-4 mt-8">
+                <div class="flex items-center gap-2 bg-white p-1 rounded-lg border border-gray-200 shadow-sm">
+                    <button class="px-4 py-1.5 bg-gray-100 text-gray-800 rounded font-medium text-sm transition-all hover:bg-gray-200">Obrigações</button>
+                    <button class="px-4 py-1.5 text-gray-500 rounded font-medium text-sm hover:bg-gray-50 transition-all">Histórico Completo</button>
+                </div>
+
+                <div class="flex gap-3">
+                    <div class="relative">
+                        <select class="appearance-none bg-white border border-gray-300 text-gray-700 py-2 pl-3 pr-8 rounded-lg text-sm focus:outline-none focus:border-brand-500">
+                            <option>Todas as Transações</option>
+                            <option>Propinas</option>
+                            <option>Material</option>
+                            <option>Transporte</option>
+                        </select>
+                        <i class="ph-bold ph-caret-down absolute right-3 top-2.5 text-gray-400 pointer-events-none"></i>
+                    </div>
+                    <button class="flex items-center gap-2 bg-white border border-gray-300 text-gray-700 px-4 py-2 rounded-lg text-sm font-medium hover:bg-gray-50">
+                        <i class="ph ph-download-simple"></i> Extrato
+                    </button>
+                </div>
+            </div>
+
+            <!-- 4. LISTA DE COBRANÇAS (CORE) -->
+            <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden" id="transactions-list">
+                
+                <!-- HEADER DA LISTA -->
+                <div class="bg-gray-50 px-6 py-3 border-b border-gray-200 grid grid-cols-12 gap-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                    <div class="col-span-5 md:col-span-6">Descrição</div>
+                    <div class="col-span-3 md:col-span-2 text-right">Valor</div>
+                    <div class="col-span-3 md:col-span-2 text-center">Status</div>
+                    <div class="col-span-1 text-right"></div>
+                </div>
+
+                <!-- ITEM 1: ATRASADO  -->
+                <div class="group border-b border-gray-100 hover:bg-gray-50 transition-colors">
+                    <!-- Linha Principal -->
+                    <div class="px-6 py-4 grid grid-cols-12 gap-4 items-center cursor-pointer" onclick="toggleDetails('item-1')">
+                        <div class="col-span-5 md:col-span-6 flex items-center gap-4">
+                            <div class="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center text-red-600 shrink-0">
+                                <i class="ph ph-calendar-x text-xl"></i>
+                            </div>
+                            <div>
+                                <p class="text-sm font-bold text-gray-900">Mensalidade - Outubro 2025</p>
+                                <p class="text-xs text-red-500 font-medium">Venceu: 05/10/2025</p>
+                            </div>
+                        </div>
+                        <div class="col-span-3 md:col-span-2 text-right">
+                            <p class="text-sm font-bold text-gray-900">24,500 Kz</p>
+                            <p class="text-[10px] text-red-500">+ Multa aplicada</p>
+                        </div>
+                        <div class="col-span-3 md:col-span-2 text-center">
+                            <span class="bg-red-100 text-red-700 py-1 px-3 rounded-full text-xs font-semibold">Atrasado</span>
+                        </div>
+                        <div class="col-span-1 text-right">
+                            <i id="icon-item-1" class="ph ph-caret-down text-gray-400 transition-transform duration-300"></i>
+                        </div>
+                    </div>
+
+                    <!-- Detalhes (Expandable) -->
+                    <div id="details-item-1" class="details-content bg-red-50/30 border-t border-gray-100">
+                        <div class="p-6 grid md:grid-cols-2 gap-8">
+                            <div>
+                                <h4 class="text-xs font-bold text-gray-500 uppercase mb-3">Detalhes da Cobrança</h4>
+                                <ul class="space-y-2 text-sm">
+                                    <li class="flex justify-between text-gray-600">
+                                        <span>Valor Base (Propina)</span>
+                                        <span>21,000 Kz</span>
+                                    </li>
+                                    <li class="flex justify-between text-red-600 font-medium">
+                                        <span>Multa por atraso (5 dias)</span>
+                                        <span>+ 3,500 Kz</span>
+                                    </li>
+                                    <li class="flex justify-between font-bold text-gray-900 pt-2 border-t border-gray-200 mt-2">
+                                        <span>Total a Pagar</span>
+                                        <span>24,500 Kz</span>
+                                    </li>
+                                </ul>
+                            </div>
+                            <div class="flex flex-col justify-end items-end gap-3">
+                                <p class="text-xs text-gray-500 text-right">Referência válida até 23:59 de hoje.</p>
+                                <div class="flex gap-3">
+                                    <button class="text-gray-600 hover:text-gray-900 font-medium text-sm">Negociar</button>
+                                    <button onclick="openPaymentModal('Outubro 2025', '24,500')" class="bg-red-600 hover:bg-red-700 text-white px-6 py-2 rounded-lg text-sm font-medium shadow-sm shadow-red-200 transition-transform active:scale-95 flex items-center gap-2">
+                                        <i class="ph-bold ph-credit-card"></i> Pagar Agora
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ITEM 2: PENDENTE -->
+                <div class="group border-b border-gray-100 hover:bg-gray-50 transition-colors">
+                    <div class="px-6 py-4 grid grid-cols-12 gap-4 items-center cursor-pointer" onclick="toggleDetails('item-2')">
+                        <div class="col-span-5 md:col-span-6 flex items-center gap-4">
+                            <div class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center text-brand-600 shrink-0">
+                                <i class="ph ph-calendar-blank text-xl"></i>
+                            </div>
+                            <div>
+                                <p class="text-sm font-bold text-gray-900">Mensalidade - Novembro 2025</p>
+                                <p class="text-xs text-gray-500">Vence: 05/11/2025</p>
+                            </div>
+                        </div>
+                        <div class="col-span-3 md:col-span-2 text-right">
+                            <p class="text-sm font-bold text-gray-900">21,000 Kz</p>
+                        </div>
+                        <div class="col-span-3 md:col-span-2 text-center">
+                            <span class="bg-yellow-100 text-yellow-700 py-1 px-3 rounded-full text-xs font-semibold">Pendente</span>
+                        </div>
+                        <div class="col-span-1 text-right">
+                            <i id="icon-item-2" class="ph ph-caret-down text-gray-400 transition-transform duration-300"></i>
+                        </div>
+                    </div>
+                     <!-- Detalhes Item 2 -->
+                     <div id="details-item-2" class="details-content bg-gray-50 border-t border-gray-100">
+                        <div class="p-6 flex justify-end">
+                            <button onclick="openPaymentModal('Novembro 2025', '21,000')" class="bg-brand-600 hover:bg-brand-700 text-white px-6 py-2 rounded-lg text-sm font-medium shadow-sm transition-transform active:scale-95">
+                                Adiantar Pagamento
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ITEM 3: OUTRO TIPO (Fasciculo) -->
+                <div class="group border-b border-gray-100 hover:bg-gray-50 transition-colors">
+                    <div class="px-6 py-4 grid grid-cols-12 gap-4 items-center cursor-pointer" onclick="toggleDetails('item-3')">
+                        <div class="col-span-5 md:col-span-6 flex items-center gap-4">
+                            <div class="w-10 h-10 rounded-full bg-purple-100 flex items-center justify-center text-purple-600 shrink-0">
+                                <i class="ph ph-robot text-xl"></i>
+                            </div>
+                            <div>
+                                <p class="text-sm font-bold text-gray-900">Material - Fasciculo de Ingles</p>
+                                <p class="text-xs text-gray-500">Vence: 15/11/2025</p>
+                            </div>
+                        </div>
+                        <div class="col-span-3 md:col-span-2 text-right">
+                            <p class="text-sm font-bold text-gray-900">2,500 Kz</p>
+                        </div>
+                        <div class="col-span-3 md:col-span-2 text-center">
+                            <span class="bg-yellow-100 text-yellow-700 py-1 px-3 rounded-full text-xs font-semibold">Pendente</span>
+                        </div>
+                        <div class="col-span-1 text-right">
+                            <i id="icon-item-3" class="ph ph-caret-down text-gray-400 transition-transform duration-300"></i>
+                        </div>
+                    </div>
+                    <div id="details-item-3" class="details-content bg-gray-50 border-t border-gray-100">
+                        <div class="p-6 flex justify-end">
+                            <button onclick="openPaymentModal('Kit Robótica', '2,500')" class="bg-brand-600 hover:bg-brand-700 text-white px-6 py-2 rounded-lg text-sm font-medium shadow-sm">
+                                Pagar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ITEM 4: PAGO -->
+                <div class="group border-b border-gray-100 hover:bg-gray-50 transition-colors bg-gray-50/50">
+                    <div class="px-6 py-4 grid grid-cols-12 gap-4 items-center cursor-pointer" onclick="toggleDetails('item-4')">
+                        <div class="col-span-5 md:col-span-6 flex items-center gap-4">
+                            <div class="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center text-green-600 shrink-0">
+                                <i class="ph ph-check text-xl"></i>
+                            </div>
+                            <div>
+                                <p class="text-sm font-bold text-gray-700">Mensalidade - Setembro 2025</p>
+                                <p class="text-xs text-gray-400">Pago em: 04/09/2025</p>
+                            </div>
+                        </div>
+                        <div class="col-span-3 md:col-span-2 text-right">
+                            <p class="text-sm font-bold text-gray-700">21,000 Kz</p>
+                        </div>
+                        <div class="col-span-3 md:col-span-2 text-center">
+                            <span class="bg-green-100 text-green-700 py-1 px-3 rounded-full text-xs font-semibold">Pago</span>
+                        </div>
+                        <div class="col-span-1 text-right">
+                            <i id="icon-item-4" class="ph ph-caret-down text-gray-400 transition-transform duration-300"></i>
+                        </div>
+                    </div>
+                    
+                    <!-- Detalhes (Pago) -->
+                    <div id="details-item-4" class="details-content bg-white border-t border-gray-100">
+                        <div class="p-4 px-6 flex items-center justify-between">
+                            <div class="text-xs text-gray-500">
+                                Pago via Transferência Bancária <br>
+                                Ref: 293847293
+                            </div>
+                            <button class="flex items-center gap-2 text-brand-600 border border-brand-200 bg-brand-50 hover:bg-brand-100 px-4 py-2 rounded-lg text-sm font-medium transition-colors">
+                                <i class="ph ph-file-pdf"></i> Baixar Recibo
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+            
+            <div class="text-center p-4 text-gray-400 text-xs">
+                SGAI Financeiro v2.0 • Todas as transações são encriptadas
+            </div>
+        </div>
+    </main>
+
+    <!-- MODAL DE PAGAMENTO (Hidden by default) -->
+    <div id="payment-modal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4 backdrop-blur-sm opacity-0 transition-opacity duration-300">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md transform scale-95 transition-transform duration-300" id="modal-content">
+            <!-- Modal Header -->
+            <div class="bg-brand-700 p-6 rounded-t-2xl text-white relative">
+                <button onclick="closePaymentModal()" class="absolute top-4 right-4 text-white/70 hover:text-white">
+                    <i class="ph ph-x text-2xl"></i>
+                </button>
+                <h3 class="text-lg font-bold">Efetuar Pagamento</h3>
+                <p class="text-brand-100 text-sm mt-1" id="modal-desc">Carregando...</p>
+                <div class="mt-4 text-3xl font-bold" id="modal-value">0 Kz</div>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="p-6 space-y-4">
+                <p class="text-sm font-medium text-gray-700">Selecione o método:</p>
+                
+                <label class="flex items-center gap-4 p-4 border border-brand-200 bg-brand-50 rounded-xl cursor-pointer ring-2 ring-brand-500 relative">
+                    <div class="w-5 h-5 rounded-full border-2 border-brand-600 flex items-center justify-center">
+                        <div class="w-2.5 h-2.5 bg-brand-600 rounded-full"></div>
+                    </div>
+                    <div class="flex-1">
+                        <p class="font-bold text-gray-900">Referência Bancária</p>
+                        <p class="text-xs text-gray-500">Multicaixa / Internet Banking</p>
+                    </div>
+                    <i class="ph ph-bank text-2xl text-brand-600"></i>
+                </label>
+
+                <label class="flex items-center gap-4 p-4 border border-gray-200 rounded-xl cursor-pointer hover:bg-gray-50 opacity-60">
+                    <div class="w-5 h-5 rounded-full border-2 border-gray-300"></div>
+                    <div class="flex-1">
+                        <p class="font-bold text-gray-900">Cartão Visa/Mastercard</p>
+                        <p class="text-xs text-gray-500">Em breve</p>
+                    </div>
+                    <i class="ph ph-credit-card text-2xl text-gray-400"></i>
+                </label>
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="p-6 pt-0">
+                <button class="w-full bg-brand-600 hover:bg-brand-700 text-white font-bold py-3.5 rounded-xl shadow-lg shadow-brand-200 transition-all active:scale-95">
+                    Gerar Referência
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SCRIPTS LÓGICOS -->
+    <script>
+        // Função para abrir/fechar acordeão
+        function toggleDetails(id) {
+            const content = document.getElementById(`details-${id}`);
+            const icon = document.getElementById(`icon-${id}`);
+            
+            // Fecha outros abertos (opcional, para efeito acordeão único)
+            /* 
+            document.querySelectorAll('.details-content').forEach(el => {
+                if (el.id !== `details-${id}`) {
+                    el.classList.remove('open');
+                    // Reset icon rotation logic here if needed
+                }
+            });
+            */
+
+            if (content.classList.contains('open')) {
+                content.classList.remove('open');
+                icon.style.transform = 'rotate(0deg)';
+            } else {
+                content.classList.add('open');
+                icon.style.transform = 'rotate(180deg)';
+            }
+        }
+
+        // Função para scrollar até a dívida
+        function scrollToDebt() {
+            // Abre o primeiro item (o atrasado)
+            if (!document.getElementById('details-item-1').classList.contains('open')) {
+                toggleDetails('item-1');
+            }
+            document.getElementById('transactions-list').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Lógica do Modal
+        const modal = document.getElementById('payment-modal');
+        const modalContent = document.getElementById('modal-content');
+
+        function openPaymentModal(desc, value) {
+            document.getElementById('modal-desc').innerText = desc;
+            document.getElementById('modal-value').innerText = value + ' Kz';
+            
+            modal.classList.remove('hidden');
+            // Timeout pequeno para permitir transição CSS
+            setTimeout(() => {
+                modal.classList.remove('opacity-0');
+                modalContent.classList.remove('scale-95');
+                modalContent.classList.add('scale-100');
+            }, 10);
+        }
+
+        function closePaymentModal() {
+            modal.classList.add('opacity-0');
+            modalContent.classList.remove('scale-100');
+            modalContent.classList.add('scale-95');
+            
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 300);
+        }
+
+        // Fechar modal ao clicar fora
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) closePaymentModal();
+        });
+        
+        // Abrir automaticamente o item atrasado para demonstração
+        setTimeout(() => {
+           // toggleDetails('item-1');
+        }, 1000);
+    </script>
+</body>
+</html>
